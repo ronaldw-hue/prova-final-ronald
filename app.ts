@@ -1,30 +1,36 @@
-let estoque: number = 10;
+const produtos = document.querySelectorAll<HTMLElement>('.produto');
 
-const estoqueEl = document.getElementById('estoque') as HTMLSpanElement;
-const mensagemEl = document.getElementById('mensagem') as HTMLParagraphElement;
-const btnAdicionar = document.getElementById('btn-adicionar') as HTMLButtonElement;
-const btnRemover = document.getElementById('btn-remover') as HTMLButtonElement;
+produtos.forEach((produto) => {
+    let estoque: number = 10;
 
-function atualizarInterface(): void {
-    estoqueEl.innerText = estoque.toString();
-    
-    if (estoque === 0) {
-        mensagemEl.innerText = "Produto indisponível";
-    } else {
-        mensagemEl.innerText = "";
+    const quantidade = produto.querySelector<HTMLSpanElement>('.quantidade');
+    const mensagem = produto.querySelector<HTMLParagraphElement>('.mensagem');
+    const botaoRemover = produto.querySelector<HTMLButtonElement>('.remover');
+    const botaoAdicionar = produto.querySelector<HTMLButtonElement>('.adicionar');
+
+    if (!quantidade || !mensagem || !botaoRemover || !botaoAdicionar) {
+        throw new Error('Elementos do produto não encontrados.');
     }
-}
 
-btnAdicionar.addEventListener('click', () => {
-    estoque++;
-    atualizarInterface();
-});
+    const elementos = { quantidade, mensagem, botaoRemover, botaoAdicionar };
 
-btnRemover.addEventListener('click', () => {
-    if (estoque > 0) {
-        estoque--;
-        atualizarInterface();
+    function atualizarEstoque(): void {
+        elementos.quantidade.textContent = estoque.toString();
+        elementos.mensagem.textContent = estoque === 0 ? 'Produto indisponível' : '';
+        elementos.botaoRemover.disabled = estoque === 0;
     }
-});
 
-atualizarInterface();
+    elementos.botaoAdicionar.addEventListener('click', () => {
+        estoque++;
+        atualizarEstoque();
+    });
+
+    elementos.botaoRemover.addEventListener('click', () => {
+        if (estoque > 0) {
+            estoque--;
+            atualizarEstoque();
+        }
+    });
+
+    atualizarEstoque();
+});
